@@ -1,0 +1,13 @@
+[package]
+name = "restart"
+description = "The restart record: allows an exiting program to restart its launcher."
+license = "MIT"
+docs = ["README.md", "docs/RESTART.md"]
+prog8 = "14"             # the oldest version of the language this is written for
+replaceable = ["restart_platform"]
+
+[targets]
+c64    = ["src/c64"]
+cx16   = ["src/cx16"]
+
+[dependencies]
