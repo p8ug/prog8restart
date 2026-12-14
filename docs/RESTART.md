@@ -80,8 +80,9 @@ The loaders of this repository's library (`src/`, see the
   the KERNAL's memory test (which would clear the record): the processor
   port, `IOINIT`, `RESTOR`, `CINT`, the limits of BASIC's memory, BASIC's
   vectors and zero page, `NEW`.  Then it loads the file as `LOAD"name",dev`
-  does and runs it as `RUN` does.  The screen is cleared and shows
-  BASIC's start message.
+  does and runs it as `RUN` does.  The screen is cleared and stays
+  empty while the file loads (BASIC's start message is not printed: in
+  the middle of a session it looks like a crash).
 - **Commander X16**: `RESTOR`, the BASIC ROM and RAM bank 1 in, VERA's
   VSYNC interrupt only; loads the file to `$0801` and jumps to the address
   of the `SYS` in its first line.  So it needs no address inside BASIC,

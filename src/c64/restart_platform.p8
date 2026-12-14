@@ -73,7 +73,7 @@ _start      sei
             cli
             jsr  $e453              ; BASIC's vectors
             jsr  $e3bf              ; BASIC's zero page
-            jsr  $e422              ; the start message, NEW
+            jsr  $a644              ; NEW (what $e422 ends in, without its start message)
             ldx  #<_name
             ldy  #>_name
             lda  _once
