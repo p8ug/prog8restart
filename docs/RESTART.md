@@ -89,13 +89,18 @@ The loaders of this repository's library (`src/`, see the
   which differ between ROM versions; a program that is BASIC itself
   cannot be started.  When the program returns, BASIC is started.
 
+Neither loader changes the directory.  A launcher that keeps its programs
+in directories changes into the program's directory itself before it
+starts the program, and gives its loader its own name from the root
+(`//:name`); see the README, "Directories".
+
 ## Open points
 
 - The C64's loader has run in VICE with a 1541, and on a C64 Ultimate
   from its SoftIEC drive and from its emulated 1581 with JiffyDOS (the
   KERNAL and the drive's ROM); not with another fast loader or a
-  cartridge.  The X16's has run in x16emu with the host file system only:
-  not on a machine, and not from an SD card with directories.
+  cartridge.  The X16's has run in x16emu with the host file system and on
+  an X16 from its SD card, with the program in a directory.
 - The C64's KERNAL clears the cassette buffer at a reset, so the record
   does not outlive one.  What else uses that buffer (a datasette, some
   cartridges) is not looked into.

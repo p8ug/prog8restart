@@ -55,7 +55,36 @@ finds no record (`go()` takes it away), and installs it again.
 | `restart_platform.device()` | The device this program was loaded from (8 when the KERNAL has none) |
 
 A file name is as the program has it (PETSCII, or ISO for a program
-built so); on the X16 it may have a path.
+built so).
+
+## Directories
+
+The loaders know nothing of directories, and need not (the C64's has one
+byte left in the cassette buffer).  A launcher whose programs are in
+directories of their own:
+
+```prog8
+    diskio.drivenumber = restart_platform.device()  ; before any other use of the disk
+    diskio.send_command("cd:games")                 ; one level with each command
+    diskio.send_command("cd:rocks")
+    if restart.install("//:lobby", diskio.drivenumber)   ; the launcher, from the root
+        void restart.launch("rocks")                     ; the program, by its bare name
+```
+
+- The program runs in its own directory, and finds its files by their
+  bare names.
+- `//:name` is the file in the drive's root, from any directory.  A drive
+  without directories (a 1541) takes it as `name`, so a launcher can use
+  it always.  The launcher must be in the root.
+- The launcher is started again in the program's directory: `cd//` takes
+  it back to the root.
+- `restart_platform.device()` is what the KERNAL has of the last use of a
+  device: ask before the program uses another.
+
+This has run on a C64 Ultimate's SoftIEC drive, on an X16's SD card, in
+x16emu (`make test-cx16-dir`) and, without the directory, on VICE's 1541.
+The names fit in the C64's 16 characters as long as the launcher's has
+13 or fewer.
 
 ## What the loaders do
 
@@ -69,11 +98,12 @@ program written in BASIC.
 make            # test/chain.p8 as a launcher (rta) and a program (rtb), for both machines
 make test-cx16  # in x16emu, without a window: rta starts rtb, rtb goes back, rta says so
 make test-c64   # the same in VICE (a window opens for half a minute)
+make test-cx16-dir  # test/chaindir.p8 in x16emu: the program in a directory of its own
 ```
 
 Both pass.  On hardware the C64's loader has run on a C64 Ultimate: from
 its SoftIEC drive, and from its emulated 1581 with JiffyDOS in the C64 and
-in the drive.  The X16's has run in x16emu only.
+in the drive.  The X16's has run in x16emu and on an X16 from its SD card.
 
 ## File names of one character and the 1581
 

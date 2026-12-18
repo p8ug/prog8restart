@@ -6,6 +6,7 @@
 #   make check      with p8c and prog8c
 #   make test-cx16  in x16emu, without a window
 #   make test-c64   in VICE
+#   make test-cx16-dir   test/chaindir.p8 in x16emu: the program in a directory
 #
 
 PCC      = p8c
@@ -19,7 +20,7 @@ MARK_cx16 = $$0400
 END_c64   =
 END_cx16  = sys.poweroff_system()
 
-.PHONY: all check test-cx16 test-c64 clean
+.PHONY: all check test-cx16 test-cx16-dir test-c64 clean
 .SECONDARY:
 
 all: $(PROGS)
@@ -35,6 +36,10 @@ build/c64/%.prg: $(SRCS) build/c64/gen/%/chain_config.p8
 build/cx16/%.prg: $(SRCS) build/cx16/gen/%/chain_config.p8
 	$(PCC) -target cx16 -asmlist -srcdirs "build/cx16/gen/$*:src:src/cx16" -o $@ test/chain.p8
 
+build/cx16/dir/%.prg: $(SRCS) build/cx16/gen/%/chain_config.p8
+	mkdir -p build/cx16/dir
+	$(PCC) -target cx16 -srcdirs "build/cx16/gen/$*:src:src/cx16" -o $@ test/chaindir.p8
+
 check: build/c64/gen/rta/chain_config.p8 build/cx16/gen/rta/chain_config.p8
 	$(PCC) -check -target c64 -srcdirs "build/c64/gen/rta:src:src/c64" test/chain.p8
 	$(PCC) -check -target cx16 -srcdirs "build/cx16/gen/rta:src:src/cx16" test/chain.p8
@@ -49,6 +54,15 @@ test-cx16: build/cx16/rta.prg build/cx16/rtb.prg
 	cd build/cx16/fs && x16emu -testbench -zeroram -fsroot . -prg ../rta.prg -run -echo iso | tr -d '\000' > ../out.txt
 	@grep -a "THE GAME" build/cx16/out.txt
 	@grep -a "NO RECORD: OK" build/cx16/out.txt && echo "restart on the X16: ok"
+
+# the launcher in the root, the program in the directory rtd
+test-cx16-dir: build/cx16/dir/rta.prg build/cx16/dir/rtb.prg
+	mkdir -p build/cx16/fsdir/rtd
+	cp build/cx16/dir/rta.prg build/cx16/fsdir/rta
+	cp build/cx16/dir/rtb.prg build/cx16/fsdir/rtd/rtb
+	cd build/cx16/fsdir && x16emu -testbench -zeroram -fsroot . -prg ../dir/rta.prg -run -echo iso | tr -d '\000' > ../outdir.txt
+	@grep -a "IN ITS DIRECTORY: OK" build/cx16/outdir.txt
+	@grep -a "NO RECORD: OK" build/cx16/outdir.txt && echo "restart with a directory on the X16: ok"
 
 # VICE has no mode without a window: its monitor is asked for the screen after 25 seconds
 test-c64: build/c64/rta.prg build/c64/rtb.prg
