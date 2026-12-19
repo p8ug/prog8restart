@@ -9,5 +9,6 @@ replaceable = ["restart_platform"]
 [targets]
 c64    = ["src/c64"]
 cx16   = ["src/cx16"]
+mega65 = ["src/mega65"]
 
 [dependencies]

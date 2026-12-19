@@ -1,7 +1,7 @@
 # restart: return to the program that launched this one
 
 The [restart record](docs/RESTART.md) in Prog8, a p8lib package
-(`restart`) for the C64 and the Commander X16.  A launcher leaves a small
+(`restart`) for the C64, the Commander X16 and the MEGA65.  A launcher leaves a small
 loader in memory; a program that ends jumps to it, and the launcher is
 loaded and run again.
 
@@ -50,7 +50,7 @@ finds no record (`go()` takes it away), and installs it again.
 | `check() -> bool` | Is there a record? |
 | `go()` | Clear the record's first byte and jump to its loader.  Returns only when there is no record |
 | `clear()` | Take the record away |
-| `install(name, device) -> bool` | Write the record: its loader loads `name` from `device`.  False: the name is empty or too long (16 characters on the C64, 48 on the X16) |
+| `install(name, device) -> bool` | Write the record: its loader loads `name` from `device`.  False: the name is empty or too long (16 characters on the C64 and the MEGA65, 48 on the X16) |
 | `launch(name) -> bool` | Load and run `name` with the record's loader.  Returns, with false, only when there is no record or the name is too long |
 | `restart_platform.device()` | The device this program was loaded from (8 when the KERNAL has none) |
 
@@ -99,6 +99,7 @@ make            # test/chain.p8 as a launcher (rta) and a program (rtb), for bot
 make test-cx16  # in x16emu, without a window: rta starts rtb, rtb goes back, rta says so
 make test-c64   # the same in VICE (a window opens for half a minute)
 make test-cx16-dir  # test/chaindir.p8 in x16emu: the program in a directory of its own
+make test-mega65    # the same as test-cx16 in Xemu (xmega65), from a D81 image
 ```
 
 Both pass.  On hardware the C64's loader has run on a C64 Ultimate: from

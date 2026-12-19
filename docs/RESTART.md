@@ -35,6 +35,7 @@ left by one bit (bit 7 into bit 0) and exclusive-or the byte in.
 |---|---|---|---|---|
 | C64 | `$0349`-`$03e7` | `$0350` | 152 | the cassette buffer, between the socket library's record of open sockets (`$033c`, 13 bytes) and Vapor's handoff record (`$03e8`, 20 bytes) |
 | Commander X16 | `$0680`-`$07df` | `$0687` | 255 | golden RAM, below Vapor's handoff record (`$07e0`, 20 bytes) |
+| MEGA65 | `$1c00`-`$1dbf` | `$1c07` | 255 | the memory below a program that neither the KERNAL nor BASIC 65 uses (`$1600`-`$1eff`), below Vapor's handoff record (`$1dc0`, 20 bytes) and the socket library's stub for mega-ip (`$1e00`) |
 
 The code may use the rest of the block behind its n bytes for what it
 changes while it runs (those bytes are not in the check).
@@ -89,7 +90,13 @@ The loaders of this repository's library (`src/`, see the
   which differ between ROM versions; a program that is BASIC itself
   cannot be started.  When the program returns, BASIC is started.
 
-Neither loader changes the directory.  A launcher that keeps its programs
+- **MEGA65**: the memory map with only the KERNAL in, the MEGA65's own
+  I/O, `IOINIT`, `RESTOR`, `CINT`; loads the file to `$2001` in bank 0 and
+  jumps to the address of the `SYS` in its first line (a Prog8 program's
+  is `BANK 0:SYS address`), as the X16's does.  When the program
+  returns, the machine is reset.
+
+No loader changes the directory.  A launcher that keeps its programs
 in directories changes into the program's directory itself before it
 starts the program, and gives its loader its own name from the root
 (`//:name`); see the README, "Directories".
@@ -106,4 +113,6 @@ starts the program, and gives its loader its own name from the root
   cartridges) is not looked into.
 - The X16's loader does not reset the screen mode or the character set;
   the program that is loaded is trusted to set what it needs.
+- The MEGA65's loader has run in Xemu from a D81 image only: not on a
+  machine.
 - No C128 loader.
