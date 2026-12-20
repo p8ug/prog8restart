@@ -31,6 +31,16 @@ restart_platform {
         return @($ba)
     }
 
+    asmsub unstop() {
+        ; -- before a load: the KERNAL's LOAD gives up while the STOP key
+        ;    is down, so until it is let go
+        %asm {{
+-           jsr  $ffe1              ; STOP
+            beq  -
+            rts
+        }}
+    }
+
     asmsub enter() {
         %asm {{
             jmp  $0350              ; RECORD + restart.HEADER

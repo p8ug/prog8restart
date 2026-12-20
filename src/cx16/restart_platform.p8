@@ -31,6 +31,20 @@ restart_platform {
         return @($ba)
     }
 
+    asmsub unstop() {
+        ; -- before a load: the KERNAL's LOAD gives up while its STOP flag
+        ;    is set, and on this machine the flag stays set from the STOP
+        ;    key going down until another key comes.  So another key is
+        ;    put into the keyboard's queue, and the queue is emptied.
+        %asm {{
+            lda  #$20
+            jsr  $fec3              ; kbdbuf_put
+-           jsr  $ffe4              ; GETIN
+            bne  -
+            rts
+        }}
+    }
+
     asmsub enter() {
         %asm {{
             jmp  $0687              ; RECORD + restart.HEADER

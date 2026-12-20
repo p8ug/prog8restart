@@ -48,7 +48,7 @@ finds no record (`go()` takes it away), and installs it again.
 | Subroutine | |
 |---|---|
 | `check() -> bool` | Is there a record? |
-| `go()` | Clear the record's first byte and jump to its loader.  Returns only when there is no record |
+| `go()` | Clear the record's first byte and jump to its loader.  Returns only when there is no record.  A program may end by the STOP key: the KERNAL's `LOAD` gives up while that key counts as down, so `go()` first waits until it is let go (C64, MEGA65) or clears the KERNAL's flag, which on the X16 stays set until another key comes |
 | `clear()` | Take the record away |
 | `install(name, device) -> bool` | Write the record: its loader loads `name` from `device`.  False: the name is empty or too long (16 characters on the C64 and the MEGA65, 48 on the X16) |
 | `launch(name) -> bool` | Load and run `name` with the record's loader.  Returns, with false, only when there is no record or the name is too long |

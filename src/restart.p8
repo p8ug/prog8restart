@@ -63,6 +63,9 @@ restart {
         if check() {
             ^^ubyte rec = restart_platform.record()
             rec[0] = 0              ; a load that fails ends in BASIC, not here again
+            ; a program often ends by the STOP key, and the KERNAL's LOAD
+            ; gives up when it finds that key down
+            restart_platform.unstop()
             restart_platform.enter()
         }
     }
